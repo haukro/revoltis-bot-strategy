@@ -3419,6 +3419,30 @@ _TSMOM_B_V1_DATA = {
 }
 
 
+async def _find_tsmom_b_v1_run(kind: str, **request_fields: str) -> dict[str, Any] | None:
+    """Find the newest matching B-v1 record without transferring unrelated results."""
+    expected = {"kind": kind, **request_fields}
+
+    def matches(row: dict[str, Any]) -> bool:
+        request = row.get("request") or {}
+        return all(request.get(key) == value for key, value in expected.items())
+
+    if persistence_status()["durable"]:
+        # All keys and values come from the locked B-v1 constants, not user input.
+        query = "&".join(
+            [f"request->>{key}=eq.{value}" for key, value in expected.items()]
+            + ["order=created_at.desc", "limit=1"]
+        )
+        rows = await supabase_get("optimizer_runs", query)
+        if rows and (len(rows) != 1 or not matches(rows[0])):
+            raise HTTPException(502, "B-v1 targeted lookup returned unexpected records.")
+        return rows[0] if rows else None
+
+    # The demo store does not implement JSON-path filters. Preserve its old lookup.
+    rows = await supabase_get("optimizer_runs", "order=created_at.desc&limit=100")
+    return next((row for row in rows if matches(row)), None)
+
+
 @app.get("/api/research/tsmom-b-v1/smoke")
 async def tsmom_b_v1_smoke():
     """Synthetic-only smoke test. Never touches the official evaluation fold."""
@@ -3443,15 +3467,7 @@ async def tsmom_b_v1_data(symbol: str):
     if datetime.now(UTC) <= _TSMOM_B_V1_EVAL_END:
         raise HTTPException(409, "Official TEST-SPEC-002 fold ešte neskončil; snapshot sa nesmie vytvoriť.")
     snapshot_key = f"tsmom_b_v1:{_TSMOM_B_V1_SPEC}:{symbol}:20260924_20261223"
-    existing = await supabase_get("optimizer_runs", "order=created_at.desc&limit=100")
-    prior = next(
-        (
-            row for row in existing
-            if (row.get("request") or {}).get("kind") == "tsmom_b_v1_data"
-            and (row.get("request") or {}).get("snapshot_key") == snapshot_key
-        ),
-        None,
-    )
+    prior = await _find_tsmom_b_v1_run("tsmom_b_v1_data", snapshot_key=snapshot_key)
     if prior:
         return prior
 
@@ -3504,14 +3520,12 @@ async def tsmom_b_v1_data(symbol: str):
 
 
 async def _load_tsmom_b_v1_data() -> dict[str, dict[str, Any]]:
-    rows = await supabase_get("optimizer_runs", "order=created_at.desc&limit=100")
     found: dict[str, dict[str, Any]] = {}
-    for row in rows:
-        req = row.get("request") or {}
-        if req.get("kind") != "tsmom_b_v1_data" or req.get("test_spec") != _TSMOM_B_V1_SPEC:
-            continue
-        symbol = req.get("symbol")
-        if symbol in _TSMOM_B_V1_DATA and symbol not in found:
+    for symbol in ("ZEC", "BTC"):
+        row = await _find_tsmom_b_v1_run(
+            "tsmom_b_v1_data", test_spec=_TSMOM_B_V1_SPEC, symbol=symbol
+        )
+        if row is not None:
             found[symbol] = row
     missing = [symbol for symbol in ("ZEC", "BTC") if symbol not in found]
     if missing:
@@ -3529,14 +3543,8 @@ async def evaluate_tsmom_b_v1():
     if not all(checks.values()):
         raise HTTPException(409, "B-v1 synthetic smoke test neprešiel. Official run sa nespustil.")
 
-    existing = await supabase_get("optimizer_runs", "order=created_at.desc&limit=100")
-    prior = next(
-        (
-            row for row in existing
-            if (row.get("request") or {}).get("kind") == "tsmom_b_v1_official_evaluation"
-            and (row.get("request") or {}).get("test_spec") == _TSMOM_B_V1_SPEC
-        ),
-        None,
+    prior = await _find_tsmom_b_v1_run(
+        "tsmom_b_v1_official_evaluation", test_spec=_TSMOM_B_V1_SPEC
     )
     if prior:
         return prior
