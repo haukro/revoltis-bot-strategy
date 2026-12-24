@@ -1,5 +1,4 @@
 {
-  "git": { "deploymentEnabled": { "claude/prod-read-path-indexes": false } },
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "web": {
