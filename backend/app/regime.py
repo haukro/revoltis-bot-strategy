@@ -1,6 +1,7 @@
 """Descriptive daily regimes. No trading engine, persistence, or order access."""
 from datetime import UTC, datetime
 from math import isfinite
+from statistics import median
 
 DAY = 86_400_000
 WINDOW = 350
@@ -45,7 +46,27 @@ def _state(price, fast, change, atr, adx, plus, minus):
     return "unclear"
 
 
-def classify(bars):
+def range_context(prices):
+    """Use robust displacement in the channel and short-run path efficiency."""
+    recent = prices[-60:]
+    ordered = sorted(recent)
+    width = ordered[-4] - ordered[3]  # remove the three extremes on each side
+    shift = abs(median(recent[:14]) - median(recent[-14:]))
+    path = sum(abs(a-b) for a, b in zip(recent[-21:-1], recent[-20:]))
+    efficiency = abs(recent[-1]-recent[-21])/path if path else 0
+    breakout = not min(recent[-21:-1]) <= recent[-1] <= max(recent[-21:-1])
+    balanced = shift <= 0.55 * width
+    return balanced, efficiency, breakout
+
+
+def _candidate(prices, base, adx):
+    balanced, efficiency, breakout = range_context(prices)
+    if balanced and efficiency <= 0.45 and not breakout and adx < 35:
+        return "sideways"
+    return "unclear" if base == "sideways" else base
+
+
+def classify(bars, *, legacy=False):
     """Fixed window for identical historical replay and dashboard output."""
     if len(bars) != WINDOW:
         raise ValueError("expected 350 validated days")
@@ -64,6 +85,9 @@ def classify(bars):
     # All arrays end on the same UTC day, despite their different initial seeds.
     signals = [_state(close[i], ema50[i], ema50[i]-ema50[i-10],
                       atr[i], adx[i], pos[i], neg[i]) for i in (-2, -1)]
+    if not legacy:
+        signals = [_candidate(close[:-1], signals[0], adx[-2]),
+                   _candidate(close, signals[1], adx[-1])]
     label = signals[1] if signals[0] == signals[1] else "unclear"
     return dict(state=label, candidate=signals[1], close=close[-1],
                 ema50=round(ema50[-1], 6), ema200=round(ema200[-1], 6),
@@ -83,5 +107,10 @@ def snapshot(rows, end_ms, pair):
         result = classify(bars[i:i+WINDOW])
         day = datetime.fromtimestamp((end_ms-(30-i)*DAY)/1000, UTC).date().isoformat()
         points.append({"date": day, "state": result["state"]})
-    return dict(pair=pair, source="OKX spot", interval="1Dutc", date=points[-1]["date"],
-                **result, history=points, version="daily-v1", live_trading=False)
+    prices = [b[2] for b in bars]
+    balanced, efficiency, breakout = range_context(prices)
+    previous = classify(bars[-WINDOW:], legacy=True)
+    return dict(range_balanced=balanced, efficiency_pct=round(100*efficiency, 2),
+                breakout=breakout, v1_state=previous["state"],
+                pair=pair, source="OKX spot", interval="1Dutc", date=points[-1]["date"],
+                **result, history=points, version="daily-v2", live_trading=False)

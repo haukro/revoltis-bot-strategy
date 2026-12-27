@@ -19,3 +19,10 @@
 .dr-days i span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .dr-key{font-size:11px}
 @media(max-width:900px){.daily-regime .dr-grid{grid-template-columns:1fr;gap:14px}.daily-regime{padding:15px}.daily-regime .dr-pairs{gap:4px}.daily-regime button{font-size:11px;padding:7px}}
+
+.daily-regime .dr-study{margin-top:10px}
+.dr-compare{max-width:640px;margin:12px 0;font-size:12px;font-variant-numeric:tabular-nums}
+.dr-compare>div{display:grid;grid-template-columns:1.35fr .7fr 1fr 1fr;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #293849;color:#e6ecf6}
+.dr-compare>div:first-child{color:#a6bad2}
+.dr-compare span:not(:first-child){text-align:right}
+@media(max-width:450px){.dr-compare{font-size:11px}.dr-compare>div{gap:3px}}
