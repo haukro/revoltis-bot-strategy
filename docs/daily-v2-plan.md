@@ -15,3 +15,7 @@ Keďže NOFOMO nemá schválenú ziskovú stratégiu, testujeme presne rovnaké 
 Porovnanie bez filtra, pôvodný v1 len býčí, v2 len býčí (hlavné porovnanie), v2 vynechať iba bočný (izolovaný účinok). Preskočený vstup zostane hotovosťou. Zvlášť BTC/EUR 2026 ako hlavný pár a ETH/EUR 2026 ako replikácia. Ďalšia kontrola 2020 až 2023 na oboch pároch USDT. Rok 2025 je vývojová vzorka. ZEC nerozhoduje.
 
 Pre každý test uviesť aj trhovú expozíciu, kontrolu s rovnakým počtom náhodných vstupov (10 000 výberov bez náhrady) a párový bootstrap súvislých štvortýždňových blokov s cyklickým pokračovaním (10 000, semeno 3027). Porovnať zmenu čistého výnosu a zmenšenie maximálneho poklesu s 95 % intervalmi. O presvedčivom prínose hovoriť len pri oboch kladných dolných hraniciach v hlavnom teste aj replikácii, kladnom čistom výnose a aspoň 20 uskutočnených obchodoch na každom z nich. Inak výsledok nepostačuje na používanie filtra v obchodovaní. Nevyberať dodatočne úspešný variant.
+
+## Oprava pred ekonomickým výpočtom
+
+Pôvodný 15-dňový medián pri presnom striedaní dvoch cien prenášal rozdiel jednej vzorky do celého posunu. Pôvodný syntetický test striedania cien preto zlyhal. Používame dve celé týždňové periódy (14 dní) na oboch koncoch. Prahy a ekonomický protokol zostali rovnaké. Oprava aj výpočtový skript sú zverejnené pred prvým vyhodnotením výnosov.

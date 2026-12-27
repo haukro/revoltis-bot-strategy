@@ -51,7 +51,7 @@ def range_context(prices):
     recent = prices[-60:]
     ordered = sorted(recent)
     width = ordered[-4] - ordered[3]  # remove the three extremes on each side
-    shift = abs(median(recent[:15]) - median(recent[-15:]))
+    shift = abs(median(recent[:14]) - median(recent[-14:]))
     path = sum(abs(a-b) for a, b in zip(recent[-21:-1], recent[-20:]))
     efficiency = abs(recent[-1]-recent[-21])/path if path else 0
     breakout = not min(recent[-21:-1]) <= recent[-1] <= max(recent[-21:-1])
