@@ -1,0 +1,21 @@
+.daily-regime{margin:0 0 18px;padding:18px 22px;background:#101823;border:1px solid #293849;border-radius:16px;font-size:14px}
+.daily-regime .dr-top,.daily-regime .dr-pairs,.daily-regime .dr-key{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daily-regime .dr-top{justify-content:space-between}
+.daily-regime button{padding:7px 10px;background:#192638;color:#bccbe1;font-size:12px}
+.daily-regime button[aria-pressed=true]{background:#8bf5bf;color:#062016}
+.daily-regime .dr-grid{display:grid;grid-template-columns:1.15fr 1fr 1.15fr;align-items:center;gap:22px;margin:12px 0}
+.daily-regime b{font-size:21px}
+.daily-regime p{margin:6px 0;font-size:13px;line-height:1.55;color:#c4d2e3}
+.daily-regime small,.daily-regime details{font-size:12px;color:#a6bad2}
+.daily-regime summary{cursor:pointer}
+.dr-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;font:12px 'DM Mono',monospace;color:#a6bad2}
+.dr-stats strong{display:block;color:#ecf2fa;font-size:15px}
+.daily-regime .dr-bull{color:#74e9b3}
+.daily-regime .dr-bear{color:#ff858e}
+.daily-regime .dr-sideways{color:#f3c671}
+.daily-regime .dr-unclear{color:#9baac0}
+.dr-days{display:flex;gap:2px;margin:8px 0}
+.dr-days i{flex:1;min-width:0;height:22px;border-radius:2px;background:currentColor}
+.dr-days i span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dr-key{font-size:11px}
+@media(max-width:900px){.daily-regime .dr-grid{grid-template-columns:1fr;gap:14px}.daily-regime{padding:15px}.daily-regime .dr-pairs{gap:4px}.daily-regime button{font-size:11px;padding:7px}}

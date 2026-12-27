@@ -15,6 +15,7 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .local_store import LocalStore
+from .regime_api import router as regime_router
 from .simulation import simulate
 from .optimizer import optimize, present_optimizer_record, assess_candidate, aggregate_metrics, walk_forward_windows
 from .trade_audit import matches_target, prepare_replay, replay_validation, unpack_snapshot, trade_tape, tape_summary, entry_path_audit
@@ -204,6 +205,7 @@ class Previous90dOOSRequest(BaseModel):
 DEFAULT = StrategySettings()
 local_store = LocalStore()
 app = FastAPI(title="NoFomo API", version="1.0.0")
+app.include_router(regime_router)
 origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:8080").split(",")
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
 OKX_BASE_URL = "https://www.okx.com"
