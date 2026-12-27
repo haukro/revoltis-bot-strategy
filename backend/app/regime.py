@@ -107,5 +107,10 @@ def snapshot(rows, end_ms, pair):
         result = classify(bars[i:i+WINDOW])
         day = datetime.fromtimestamp((end_ms-(30-i)*DAY)/1000, UTC).date().isoformat()
         points.append({"date": day, "state": result["state"]})
-    return dict(pair=pair, source="OKX spot", interval="1Dutc", date=points[-1]["date"],
+    prices = [b[2] for b in bars]
+    balanced, efficiency, breakout = range_context(prices)
+    previous = classify(bars[-WINDOW:], legacy=True)
+    return dict(range_balanced=balanced, efficiency_pct=round(100*efficiency, 2),
+                breakout=breakout, v1_state=previous["state"],
+                pair=pair, source="OKX spot", interval="1Dutc", date=points[-1]["date"],
                 **result, history=points, version="daily-v2", live_trading=False)
